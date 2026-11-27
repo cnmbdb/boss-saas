@@ -625,7 +625,7 @@ button { cursor: pointer; }
 .empty-state b { color: #52525b; font-size: 10px; font-weight: 550; }
 .empty-state p { max-width: 300px; margin: 0; font-size: 8.5px; line-height: 1.5; }
 .empty-state button { margin-top: 4px; gap: 5px; font-size: 9px; }
-.mobile-nav-dialog { top: 0; right: auto; bottom: 0; left: 0; width: 290px; max-width: calc(100vw - 45px); height: 100dvh; max-height: none; transform: none; padding: 0; border: 0; border-right: 1px solid #e4e4e7; border-radius: 0; }
+.mobile-nav-dialog { top: 0; right: auto; bottom: 0; left: 0; width: 290px; max-width: calc(100vw - 45px); height: 100vh; height: 100dvh; max-height: none; min-height: 100vh; min-height: 100dvh; padding: 0; border: 0; border-right: 1px solid #e4e4e7; border-radius: 0; }
 .mobile-nav-dialog [data-slot="dialog-close"] { display: none; }
 
 .desktop-workbench { position: sticky; top: 0; z-index: 8; width: 420px; height: 100dvh; flex: 0 0 420px; border-left: 1px solid #e4e4e7; background: #fff; }

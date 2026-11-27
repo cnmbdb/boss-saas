@@ -611,7 +611,7 @@ export function AppShell() {
       </div>
 
       <Dialog open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-        <DialogContent className="mobile-nav-dialog"><WorkspaceSidebar role={state.role} page={page} tenant={currentTenant} onNavigate={navigate} onSwitch={state.role === "consultant" ? () => enterTenant(currentTenant?.id ?? "ningbo") : returnToConsultant} onClose={() => setMobileNavOpen(false)} /></DialogContent>
+        <DialogContent className="mobile-nav-dialog translate-x-0 translate-y-0"><WorkspaceSidebar role={state.role} page={page} tenant={currentTenant} onNavigate={navigate} onSwitch={state.role === "consultant" ? () => enterTenant(currentTenant?.id ?? "ningbo") : returnToConsultant} onClose={() => setMobileNavOpen(false)} /></DialogContent>
       </Dialog>
       <NewIssueDialog open={newIssueOpen} onOpenChange={setNewIssueOpen} onCreate={addIssue} />
       <NewOrganizationDialog open={newOrgOpen} onOpenChange={setNewOrgOpen} onCreate={addOrganization} />
