@@ -172,8 +172,8 @@ button { cursor: pointer; }
 .consultant-welcome h2 { max-width: 760px; margin: 13px 0 7px; color: #18181b; font-size: clamp(22px, 3vw, 29px); font-weight: 630; letter-spacing: -1px; line-height: 1.2; }
 .consultant-welcome h2 span { color: #71717a; }
 .consultant-welcome p { max-width: 650px; margin: 0; color: #71717a; font-size: 11.5px; }
-.enterprise-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.enterprise-card { border-color: #e4e4e7; border-radius: 7px; box-shadow: none; transition: border-color .15s, box-shadow .15s; }
+.enterprise-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.enterprise-card { border-color: #e4e4e7; border-radius: 8px; background: #fff; box-shadow: none; transition: border-color .15s, box-shadow .15s, background-color .15s; }
 .enterprise-card:hover { border-color: #c4c4ca; box-shadow: 0 3px 12px rgb(0 0 0 / 4%); }
 .enterprise-logo { display: grid; width: 37px; height: 37px; flex: 0 0 37px; place-items: center; border: 1px solid #e4e4e7; border-radius: 8px; background: #f4f4f5; color: #3f3f46; font-size: 14px; font-weight: 600; }
 .enterprise-logo.small { width: 32px; height: 32px; flex-basis: 32px; font-size: 12px; }
@@ -192,6 +192,44 @@ button { cursor: pointer; }
 .enterprise-owner .avatar-root, .enterprise-owner [data-slot="avatar"] { width: 23px; height: 23px; }
 .enterprise-owner b { margin-left: 3px; color: #52525b; font-weight: 550; }
 .enterprise-owner [data-slot="avatar-fallback"] { background: #f4f4f5; color: #52525b; font-size: 9px; }
+.health-heatmap { min-width: 0; }
+.health-heatmap-compact { margin-top: 10px; padding-top: 9px; border-top: 1px solid #f0f0f1; }
+.health-heatmap-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.health-heatmap-heading > div { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.health-heatmap-heading b { color: #52525b; font-size: 10px; font-weight: 550; }
+.health-heatmap-heading span { color: #a1a1aa; font-size: 8px; }
+.health-heatmap-heading > strong { flex: 0 0 auto; color: #3f3f46; font-size: 10px; font-weight: 600; }
+.health-heatmap-heading > .heatmap-score-pending { color: #a1a1aa; }
+.heatmap-months { display: grid; grid-template-columns: repeat(52, minmax(0, 1fr)); gap: 3px; margin-bottom: 5px; color: #a1a1aa; font-size: 7px; line-height: 1; white-space: nowrap; }
+.heatmap-months-labeled { margin-left: 34px; }
+.heatmap-body { min-width: 0; }
+.heatmap-body-labeled { display: grid; grid-template-columns: 27px minmax(0, 1fr); gap: 7px; }
+.heatmap-weekdays { display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); align-items: center; color: #a1a1aa; font-size: 7px; line-height: 1; }
+.heatmap-weeks { display: grid; min-width: 0; grid-template-columns: repeat(52, minmax(0, 1fr)); gap: 3px; }
+.heatmap-week { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; gap: 3px; }
+.heatmap-cell { display: block; width: 100%; flex: 0 0 auto; aspect-ratio: 1; border-radius: 2px; background: #f4f4f5; }
+.heatmap-cell[data-level="0"] { background: #f4f4f5; }
+.heatmap-cell[data-tone="good"][data-level="1"] { background: #dcfce7; }
+.heatmap-cell[data-tone="good"][data-level="2"] { background: #bbf7d0; }
+.heatmap-cell[data-tone="good"][data-level="3"] { background: #86efac; }
+.heatmap-cell[data-tone="good"][data-level="4"] { background: #22c55e; }
+.heatmap-cell[data-tone="medium"][data-level="1"] { background: #dbeafe; }
+.heatmap-cell[data-tone="medium"][data-level="2"] { background: #bfdbfe; }
+.heatmap-cell[data-tone="medium"][data-level="3"] { background: #93c5fd; }
+.heatmap-cell[data-tone="medium"][data-level="4"] { background: #3b82f6; }
+.heatmap-cell[data-tone="bad"][data-level="1"] { background: #fee2e2; }
+.heatmap-cell[data-tone="bad"][data-level="2"] { background: #fecaca; }
+.heatmap-cell[data-tone="bad"][data-level="3"] { background: #fca5a5; }
+.heatmap-cell[data-tone="bad"][data-level="4"] { background: #ef4444; }
+.heatmap-mini-note { margin-top: 6px; color: #a1a1aa; font-size: 7.5px; }
+.heatmap-legend { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 9px; color: #a1a1aa; font-size: 8px; }
+.heatmap-legend > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.heatmap-legend > div > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.heatmap-legend i { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 2px; }
+.heatmap-legend-good { background: #16a34a; }
+.heatmap-legend-medium { background: #2563eb; }
+.heatmap-legend-bad { background: #dc2626; }
+.heatmap-legend-empty { background: #d4d4d8; }
 .two-col-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr); gap: 14px; }
 .task-list { display: flex; flex-direction: column; }
 .task-row { display: flex; min-height: 54px; align-items: center; gap: 11px; border-bottom: 1px solid #f4f4f5; }
@@ -739,6 +777,13 @@ button { cursor: pointer; }
   .enterprise-metrics { gap: 4px; }
   .enterprise-metrics span { font-size: 7.5px; }
   .enterprise-metrics strong { font-size: 12px; }
+  .heatmap-months, .heatmap-weeks { gap: 2px; }
+  .heatmap-week { gap: 2px; }
+  .heatmap-months { font-size: 6px; }
+  .heatmap-body-labeled { grid-template-columns: 22px minmax(0, 1fr); gap: 5px; }
+  .heatmap-months-labeled { margin-left: 27px; }
+  .heatmap-legend { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .heatmap-legend > div { gap: 8px; }
   .welcome-banner { flex-direction: column; gap: 16px; padding: 15px; }
   .health-card { width: 100%; flex-basis: auto; }
   .employee-work-card { width: 100%; flex-basis: auto; }
@@ -819,6 +864,29 @@ button { cursor: pointer; }
 .dark .sidebar-bottom,
 .dark .workbench-foot,
 .dark .app-foot { border-color: #27272a; }
+.dark .enterprise-card { border-color: #303036; background: #111113; }
+.dark .enterprise-card:hover { border-color: #3f3f46; background: #141417; }
+.dark .health-heatmap-compact { border-color: #27272a; }
+.dark .health-heatmap-heading b { color: #d4d4d8; }
+.dark .health-heatmap-heading > strong { color: #d4d4d8; }
+.dark .heatmap-months,
+.dark .heatmap-weekdays,
+.dark .heatmap-mini-note,
+.dark .heatmap-legend { color: #8b8b93; }
+.dark .heatmap-cell[data-level="0"] { background: #27272a; }
+.dark .heatmap-cell[data-tone="good"][data-level="1"] { background: #052e16; }
+.dark .heatmap-cell[data-tone="good"][data-level="2"] { background: #14532d; }
+.dark .heatmap-cell[data-tone="good"][data-level="3"] { background: #15803d; }
+.dark .heatmap-cell[data-tone="good"][data-level="4"] { background: #22c55e; }
+.dark .heatmap-cell[data-tone="medium"][data-level="1"] { background: #172554; }
+.dark .heatmap-cell[data-tone="medium"][data-level="2"] { background: #1e3a8a; }
+.dark .heatmap-cell[data-tone="medium"][data-level="3"] { background: #1d4ed8; }
+.dark .heatmap-cell[data-tone="medium"][data-level="4"] { background: #3b82f6; }
+.dark .heatmap-cell[data-tone="bad"][data-level="1"] { background: #450a0a; }
+.dark .heatmap-cell[data-tone="bad"][data-level="2"] { background: #7f1d1d; }
+.dark .heatmap-cell[data-tone="bad"][data-level="3"] { background: #b91c1c; }
+.dark .heatmap-cell[data-tone="bad"][data-level="4"] { background: #ef4444; }
+.dark .heatmap-legend-empty { background: #27272a; }
 .dark .brand-mark { border: 1px solid #3f3f46; background: #f4f4f5; color: #18181b; }
 .dark .brand-name,
 .dark .page-heading h1,
@@ -938,7 +1006,6 @@ button { cursor: pointer; }
 .dark .workbench-empty small { color: #8b8b93; }
 .dark .panel-card,
 .dark .stat-card,
-.dark .enterprise-card,
 .dark .department-card,
 .dark .org-overview-banner,
 .dark .org-leadership-card,
@@ -958,7 +1025,6 @@ button { cursor: pointer; }
 .dark .process-card,
 .dark .notice-box,
 .dark .org-overview-banner,
-.dark .enterprise-card:hover,
 .dark .department-health-card:hover,
 .dark .ncr-list-item:hover,
 .dark .ncr-list-item-active { background: #18181b; }
@@ -1034,7 +1100,6 @@ button { cursor: pointer; }
 .dark .panel-card,
 .dark .eyebrow-badge,
 .dark .consultant-welcome,
-.dark .enterprise-card,
 .dark .welcome-banner,
 .dark .health-card,
 .dark .employee-work-card,
@@ -1095,4 +1160,3 @@ button { cursor: pointer; }
 .dark .university-hero-icon,
 .dark .flow-card-row > span,
 .dark .philo-icon,
-.dark .empty-state > span { background: #111113; }

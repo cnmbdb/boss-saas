@@ -215,6 +215,99 @@ function metricColor(tone: MetricTone) {
   return tone === "good" ? "#16a34a" : tone === "medium" ? "#2563eb" : "#dc2626";
 }
 
+const HEALTH_TREND_DAY_MS = 24 * 60 * 60 * 1000;
+const HEALTH_TREND_START_UTC = Date.UTC(2025, 11, 1);
+const HEALTH_TREND_TODAY_INDEX = Math.floor((Date.UTC(2026, 10, 28) - HEALTH_TREND_START_UTC) / HEALTH_TREND_DAY_MS);
+const HEALTH_TREND_DAYS = Array.from({ length: 364 }, (_, index) => {
+  const date = new Date(HEALTH_TREND_START_UTC + index * HEALTH_TREND_DAY_MS);
+  return {
+    index,
+    date: date.toISOString().slice(0, 10),
+    month: date.getUTCMonth(),
+    dayOfMonth: date.getUTCDate(),
+    label: new Intl.DateTimeFormat("zh-CN", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(date),
+  };
+});
+
+const HEALTH_TREND_MONTHS = HEALTH_TREND_DAYS
+  .filter((day) => day.dayOfMonth === 1)
+  .map((day) => ({
+    label: `${day.month + 1}月`,
+    week: Math.floor(day.index / 7),
+  }));
+
+function getHealthTrend(organization: Pick<Organization, "id" | "score">) {
+  const seed = Array.from(organization.id).reduce((total, character) => total + character.charCodeAt(0), 0);
+
+  return HEALTH_TREND_DAYS.map((day) => {
+    if (organization.score <= 0 || day.index > HEALTH_TREND_TODAY_INDEX) return { ...day, score: 0, level: 0 };
+
+    const seasonalChange = Math.sin((day.index + seed) / 43) * 3 + Math.cos((day.index + seed) / 71) * 2;
+    const score = day.index === HEALTH_TREND_TODAY_INDEX
+      ? organization.score
+      : Math.max(0, Math.min(100, Math.round(organization.score + seasonalChange)));
+    const activity = (seed * 37 + day.index * 41 + Math.floor(day.index / 7) * 19) % 100;
+    const level = activity < 13 ? 0 : Math.min(4, Math.floor(activity / 25) + 1);
+
+    return { ...day, score, level };
+  });
+}
+
+function HealthHeatmap({ organization, compact = false }: { organization: Pick<Organization, "id" | "shortName" | "score">; compact?: boolean }) {
+  const days = getHealthTrend(organization);
+  const weeks = Array.from({ length: 52 }, (_, week) => days.slice(week * 7, week * 7 + 7));
+
+  return (
+    <div
+      className={cn("health-heatmap", compact && "health-heatmap-compact")}
+      role="img"
+      aria-label={`${organization.shortName}近12个月体系健康分热力图，当前健康分${organization.score || "待启动"}，颜色按每日健康分级，深浅表示演示运行记录活跃度。`}
+    >
+      <div className="health-heatmap-heading">
+        <div>
+          <b>{compact ? "近 12 个月体系状态" : "体系健康趋势"}</b>
+          {!compact && <span>{organization.shortName} · 2025.12—2026.11 · 演示数据</span>}
+        </div>
+        <strong className={organization.score ? metricClass(qualityTone(organization.score)) : "heatmap-score-pending"}>
+          {organization.score ? `${organization.score} 分` : "待启动"}
+        </strong>
+      </div>
+      <div className={cn("heatmap-months", !compact && "heatmap-months-labeled")} aria-hidden="true">
+        {HEALTH_TREND_MONTHS.map((month, index) => {
+          const nextWeek = HEALTH_TREND_MONTHS[index + 1]?.week ?? 52;
+          return <span key={month.label} style={{ gridColumn: `${month.week + 1} / span ${nextWeek - month.week}` }}>{month.label}</span>;
+        })}
+      </div>
+      <div className={cn("heatmap-body", !compact && "heatmap-body-labeled")}>
+        {!compact && <div className="heatmap-weekdays" aria-hidden="true"><span>周一</span><span /><span>周三</span><span /><span>周五</span><span /><span /></div>}
+        <div className="heatmap-weeks" aria-hidden="true">
+          {weeks.map((week, weekIndex) => (
+            <div className="heatmap-week" key={weekIndex}>
+              {week.map((day) => (
+                <span
+                  className="heatmap-cell"
+                  data-tone={day.score ? qualityTone(day.score) : "empty"}
+                  data-level={day.level}
+                  key={day.date}
+                  title={day.score ? `${day.label} · 体系健康分 ${day.score} · ${day.level ? `运行活跃度 ${day.level}/4` : "暂无运行记录"} · 演示数据` : `${day.label} · 暂无健康数据`}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      {compact ? (
+        <div className="heatmap-mini-note">颜色对应体系健康分 · 演示数据</div>
+      ) : (
+        <div className="heatmap-legend">
+          <span>格子深浅表示当日运行记录活跃度</span>
+          <div><span><i className="heatmap-legend-good" />良好 ≥85</span><span><i className="heatmap-legend-medium" />关注 70–84</span><span><i className="heatmap-legend-bad" />风险 &lt;70</span><span><i className="heatmap-legend-empty" />暂无记录</span></div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function StatCard({ label, value, detail, icon: Icon, accent, tone }: { label: string; value: string | number; detail?: string; icon: LucideIcon; accent?: string; tone?: MetricTone }) {
   return (
     <Card className="stat-card">
@@ -570,6 +663,7 @@ function ConsultantDashboard({ organizations, issues, onEnter, onAdd }: { organi
                   <div><span>员工</span><strong>{organization.employees}</strong></div>
                   <div><span>未关闭问题</span><strong>{organization.openIssues}</strong></div>
                 </div>
+                <HealthHeatmap organization={organization} compact />
                 <div className="enterprise-progress">
                   <div className="flex justify-between text-xs"><span>{organization.stage}</span><span>{organization.status === "待开通" ? "待启动" : `${organization.score}%`}</span></div>
                   <div className="progress-track"><span style={{ width: `${organization.score}%` }} /></div>
@@ -637,6 +731,10 @@ function EnterpriseDashboard({ tenant, role, issues, activity, onNavigate, onOpe
           <div className="quality-legend"><span><i className="legend-good" />良好 ≥85</span><span><i className="legend-medium" />关注 70–84</span><span><i className="legend-bad" />风险 &lt;70</span></div>
         </div>}
       </div>
+
+      {tenant && <Panel title="体系健康运行热力图" description="按日回看近 12 个月的体系健康状态；颜色对应健康分，格子深浅表示演示运行记录活跃度。">
+        <HealthHeatmap organization={tenant} />
+      </Panel>}
 
       <div className="stat-grid four">
         {role === "employee" ? <><StatCard label="我的待办" value={todoCount} detail="分配给本人的岗位任务" icon={ClipboardCheck} accent="icon-blue" /><StatCard label="待提交记录" value="2" detail="点检与首件检验" icon={FileText} accent="icon-amber" /><StatCard label="学习完成" value="1 / 3" detail="岗位必修课程" icon={BookOpen} accent="icon-green" /><StatCard label="本周已完成" value="8" detail="个人任务记录 · 演示" icon={CircleCheck} accent="icon-purple" /></> : role === "manager" ? <><StatCard label="本部门待办" value={todoCount} detail="生产任务、审批与整改" icon={ClipboardCheck} accent="icon-blue" /><StatCard label="本部门待整改" value={openIssues.length} detail="仅限生产部门相关事项" icon={CircleAlert} accent="icon-amber" tone={openIssues.length ? "bad" : "good"} /><StatCard label="本周归档记录" value="42" detail="生产过程 · 演示统计" icon={FileCheck2} accent="icon-green" /><StatCard label="生产部门健康度" value="86" detail="岗位与过程综合状态" icon={Gauge} accent="icon-purple" tone={qualityTone(86)} /></> : <><StatCard label="待我处理" value={todoCount} detail="审批、整改与日常任务" icon={ClipboardCheck} accent="icon-blue" /><StatCard label="逾期未闭环" value={openIssues.filter((issue) => issue.dueDate < "2026-11-27").length + 2} detail="需责任部门说明并重新排期" icon={Clock3} accent="icon-amber" tone="bad" /><StatCard label="本月归档记录" value="384" detail="表单记录 · 演示统计" icon={FileCheck2} accent="icon-green" /><StatCard label="证书换证倒计时" value={`${tenant?.certificateDays ?? 38} 天`} detail="建议按计划启动管理评审" icon={CalendarDays} accent="icon-purple" tone={countdownTone(tenant?.certificateDays ?? 38)} /></>}
