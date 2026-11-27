@@ -1081,6 +1081,7 @@ button { cursor: pointer; }
 .dark .empty-state > span { border-color: var(--border); }
 .dark .org-connector span { background: var(--border); }
 .dark .org-connector span:not(:first-child) { display: none; }
+.dark .market-hero { border-color: #303036; }
 .dark .module-banner,
 .dark .evidence-chain > div,
 .dark .department-health-card,
